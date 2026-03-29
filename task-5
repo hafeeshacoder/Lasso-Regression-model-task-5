@@ -1,0 +1,42 @@
+# Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import Lasso
+from sklearn.metrics import mean_squared_error, r2_score
+
+# 1. Load dataset
+data = pd.read_csv("student_exam_scores.csv")
+
+# 2. Display first 5 rows
+print("First 5 rows:\n")
+print(data.head())
+
+# 3. Select features and target
+X = data[['hours_studied', 'attendance_percent', 'sleep_hours', 'previous_scores', 'internet_usage']] if 'internet_usage' in data.columns else data[['hours_studied', 'attendance_percent', 'sleep_hours', 'previous_scores']]
+y = data['exam_score']
+
+# 4. Split dataset (80:20)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 5. Scale data
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# 6. Train Lasso model
+model = Lasso(alpha=0.5)
+model.fit(X_train, y_train)
+
+# 7. Predict
+y_pred = model.predict(X_test)
+
+# 8. Evaluate
+print("\nModel Evaluation:")
+print("MSE:", mean_squared_error(y_test, y_pred))
+print("R2 Score:", r2_score(y_test, y_pred))
+
+# 9. Feature importance
+print("\nFeature Coefficients:")
+for i in range(len(X.columns)):
+    print(X.columns[i], ":", model.coef_[i])
